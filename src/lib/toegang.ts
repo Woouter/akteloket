@@ -8,8 +8,10 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
  *   hash, niet het wachtwoord zelf.
  * - SITE_PASSWORD=<nieuw wachtwoord> (Vercel) vervangt het; SITE_PASSWORD=uit zet de
  *   beveiliging uit.
- * - Na het invoeren krijgt de bezoeker een ondertekende cookie (30 dagen), geldig op
- *   akte-loket.nl én demo.akte-loket.nl. Een nieuw wachtwoord maakt oude cookies ongeldig.
+ * - Na het invoeren krijgt de bezoeker een cookie (30 dagen), geldig op akte-loket.nl
+ *   én demo.akte-loket.nl. Een nieuw wachtwoord maakt oude cookies ongeldig.
+ * - Dit is een voorlopige afscherming van de site; portaal, notaris en beheer hebben
+ *   daarnaast hun eigen inlog.
  */
 export const TOEGANG_COOKIE = "ak_toegang";
 const SALT = "akteloket-toegang:";
@@ -42,13 +44,13 @@ export function wachtwoordKlopt(input: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-function secret(): string {
-  return process.env.ENCRYPTION_KEY || process.env.CRON_SECRET || "akteloket-toegang";
-}
-
-/** Cookiewaarde: hangt af van het geldende wachtwoord en het servergeheim. */
+/**
+ * Cookiewaarde: afgeleid van het geldende wachtwoord, zodat de website en de demo
+ * (twee Vercel-projecten met elk eigen geheimen) dezelfde cookie accepteren. Een nieuw
+ * wachtwoord geeft een nieuwe waarde, dus oude cookies vervallen dan vanzelf.
+ */
 export function toegangToken(): string {
-  return createHmac("sha256", secret()).update(`v1:${expectedHash()}`).digest("base64url");
+  return createHmac("sha256", expectedHash()).update("akteloket-toegang-cookie:v1").digest("base64url");
 }
 
 export function cookieGeldig(value: string | undefined): boolean {

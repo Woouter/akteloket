@@ -32,6 +32,10 @@ Productie-build:
 npm run build && npm start
 ```
 
+## Wachtwoord
+
+De hele website (ook de demo) is voorlopig afgeschermd met een wachtwoord: bezoekers zien eerst een invoerscherm. Wijzigen of uitzetten kan met `SITE_PASSWORD` in Vercel (`uit` = geen wachtwoord). Zie `src/lib/toegang.ts`.
+
 ## Live zetten (Vercel + Supabase + Resend)
 
 Vul drie API-sleutels in en laat het script de rest doen:
